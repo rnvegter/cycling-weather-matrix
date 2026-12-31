@@ -398,3 +398,19 @@ describe("sameOrigin", () => {
     assert.equal(srv.sameOrigin({headers: {origin: "not a url", host: "box:8765"}}), false);
   });
 });
+
+/* The stricter form, for the one write that leaves this machine. */
+
+describe("sameOriginStrict", () => {
+  test("lets the app's own writes through, as sameOrigin does", () => {
+    assert.equal(srv.sameOriginStrict({headers: {origin: "http://box:8765", host: "box:8765"}}), true);
+  });
+  test("refuses a caller with no Origin, which sameOrigin allows", () => {
+    const req = {headers: {host: "box:8765"}};
+    assert.equal(srv.sameOrigin(req), true, "the ordinary guard still allows it");
+    assert.equal(srv.sameOriginStrict(req), false, "the strict one does not");
+  });
+  test("still refuses another site", () => {
+    assert.equal(srv.sameOriginStrict({headers: {origin: "https://evil.example", host: "box:8765"}}), false);
+  });
+});

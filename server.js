@@ -674,8 +674,9 @@ async function icuRoute(req, url, res){
       return send(200, {id, name: str(r && r.name, 120) || "Unnamed route", path});
     }
     if (req.method === "POST" && action === "comment"){
-      // Writes to the rider's account, so the same lock as every other write.
-      if (!sameOrigin(req)) return send(403, {error: "Cross-origin writes are refused."});
+      // Writes to the rider's intervals.icu account, not to this server, so
+      // it asks for an Origin rather than only refusing a foreign one.
+      if (!sameOriginStrict(req)) return send(403, {error: "This write only comes from the app in a browser."});
       const b = JSON.parse(await readBody(req, 8 * 1024) || "{}");
       if (!ICU_ACTIVITY_ID.test(String(b.id || ""))) return send(400, {error: "No such ride id."});
       const text = typeof b.text === "string" ? b.text.trim().slice(0, 1000) : "";
@@ -700,6 +701,24 @@ function sameOrigin(req){
   if (!origin) return true;
   try{ return new URL(origin).host === req.headers.host; }
   catch(e){ return false; }
+}
+
+/* The same check, but an absent Origin is refused too.
+
+   sameOrigin lets a request with no Origin through on purpose: sendBeacon on
+   the way out may send none, and everything it guards writes to this server's
+   own state, which anyone who can reach the server could read anyway. One
+   route is not like that. /api/intervals/comment writes to the rider's
+   intervals.icu ACCOUNT, outside this machine and outside any backup, and
+   curl sends no Origin either -- so on an instance with a key set, anything
+   that could reach the port could post as the rider.
+
+   Requiring one costs nothing here: the page posts this with fetch, and a
+   browser always sends Origin on a POST, same-origin included (measured, not
+   assumed -- see the commit). Reads are left on sameOrigin; they expose no
+   more than /api/state already does. */
+function sameOriginStrict(req){
+  return !!req.headers.origin && sameOrigin(req);
 }
 
 function readBody(req, limit){
@@ -1224,7 +1243,7 @@ if (require.main === module){
 }
 
 module.exports = {server, isServable, isBlockedAddress, checkedURL, checkedTarget, pinnedLookup, requestOnce, get, clientIP,
-                  rateLimited, RATE, BACKUP_RATE, toText, rank, sameOrigin, keepNewerLists, mergeHistory, rideWins, STATE_SCHEMA, schemaRefusal,
+                  rateLimited, RATE, BACKUP_RATE, toText, rank, sameOrigin, sameOriginStrict, keepNewerLists, mergeHistory, rideWins, STATE_SCHEMA, schemaRefusal,
                   icuCall, setIcuTransport, ICU_RATE,
                   BACKUP_DIR, BACKUP_NAME, backupPath, listBackups, pruneBackups, writeBackup,
                   readSchedule, writeSchedule, backupDue, runScheduledBackup, lastScheduleFailure,

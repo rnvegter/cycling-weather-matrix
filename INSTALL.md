@@ -284,10 +284,16 @@ container. The buttons appear once the server has a key; nothing is shown withou
 static install cannot use it at all.
 
 The key gives full access to your intervals.icu account, so the usual rule applies with more
-force: the app's API has no login of its own, and anyone who can reach it can list your rides
-and post comments on them. Keep it behind your proxy's authentication. If the key ever leaks,
-regenerate it in intervals.icu. `INTERVALS_ATHLETE_ID` is only needed for an account other than
-the key's own.
+force: the app's API has no login of its own, and anyone who can reach it can list your rides.
+Keep it behind your proxy's authentication. If the key ever leaks, regenerate it in
+intervals.icu. `INTERVALS_ATHLETE_ID` is only needed for an account other than the key's own.
+
+Posting a comment back to intervals.icu is held to a stricter rule than the rest of the API,
+because it is the one write that leaves your machine. It is refused unless the request carries
+an `Origin` header naming this app — which a browser always sends on such a request, and
+`curl` never does. That is not authentication and does not replace your proxy: it only means an
+open port alone is not enough to post as you. Reading your rides and routes is not protected
+this way, so the proxy is still what stands between the internet and your account.
 
 ## Serving it under a sub-path
 

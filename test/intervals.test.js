@@ -208,14 +208,34 @@ describe("/api/intervals", () => {
 
   test("a comment is posted as the rider's message, from this app only", async () => {
     answers["POST /api/v1/activity/i1/messages"] = json({id: 1});
+    const self = () => `http://127.0.0.1:${srv.server.address().port}`;
     const post = (body, origin) => fetch(base + "/comment", {method: "POST", body: JSON.stringify(body),
       headers: Object.assign({"content-type": "application/json"}, origin ? {origin} : {})});
-    let r = await post({id: "i1", text: "Weather Effect: kit about right."});
+    let r = await post({id: "i1", text: "Weather Effect: kit about right."}, self());
     assert.equal(r.status, 200);
     assert.deepEqual(JSON.parse(calls[0].body), {content: "Weather Effect: kit about right."});
     r = await post({id: "i1", text: "x"}, "https://evil.example");
     assert.equal(r.status, 403);
-    assert.equal((await post({id: "i1", text: "  "})).status, 400);
+    assert.equal((await post({id: "i1", text: "  "}, self())).status, 400);
+  });
+
+  /* This route writes to the rider's own intervals.icu account, which is why
+     it alone asks for an Origin rather than only refusing a foreign one. The
+     browser always sends one on this POST; curl does not. */
+  test("a comment is refused without an Origin, and nothing is asked of intervals.icu", async () => {
+    answers["POST /api/v1/activity/i1/messages"] = json({id: 1});
+    const r = await fetch(base + "/comment", {method: "POST", body: JSON.stringify({id: "i1", text: "written by curl"}),
+      headers: {"content-type": "application/json"}});
+    assert.equal(r.status, 403);
+    assert.match(JSON.parse(await r.text()).error, /from the app/i);
+    assert.equal(calls.length, 0, "the account is never touched by a request the browser did not make");
+  });
+
+  test("the read routes still answer a caller with no Origin", async () => {
+    // Reads are not the risk here, and a script reading the rider's own
+    // server is the same exposure /api/state already has.
+    answers["GET /api/v1/athlete/0/routes"] = json([]);
+    assert.equal((await get("/routes")).status, 200);
   });
 
   test("intervals.icu's refusals reach the page in words", async () => {
