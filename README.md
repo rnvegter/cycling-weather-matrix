@@ -127,7 +127,10 @@ past its own limit too does the app say you are at the limit of what you own.
 **Wind keeps a jacket on.** On a windy or exposed ride the layer kept over the base must block
 the wind, so every windproof jacket in range is considered, not only the one first picked — at
 13°C on a dike that is the Gabba RoS with arm warmers, not a jersey. A rain-only jacket such as
-the Shakedry is never worn in the dry, however windproof: it is uninsulated. And colder than
+the Shakedry is never worn in the dry, however windproof: it is uninsulated. In the rain it goes
+over the kit, never instead of it — the one third layer the two-layer rule allows — so at 3°C
+in steady rain it is the merino, the Winter Jacket and the Shakedry, and in drizzle the jacket is
+still chosen with the Shakedry in the pocket. And colder than
 every jacket you own, the warmest one is worn and the app says it is past its limit, wind or no
 wind.
 

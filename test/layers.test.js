@@ -152,6 +152,70 @@ describe("a rain-only jacket is for rain", () => {
   });
 });
 
+describe("in the rain, the rain jacket goes over the kit", () => {
+  /* The rider's ride on 1 January 2027, 16:00-17:31, 38 km: 3°C air, ENE 18
+     km/h, rain 100% and 2.7 mm, dark from about 16:40; -6°C felt on their
+     screen and here. The rain rule looked for a waterproof jacket in range,
+     found only the Shakedry, and wore it INSTEAD of the winter jacket: a
+     merino and an uninsulated shell at -6°C, 0.21 of 0.58 clo. */
+  const lvs = () => {
+    const hours = 91 / 60;
+    const w = {tStart: 3, tEnd: 3.1, tMin: 3, tMax: 3.1, wind: 18, gust: 30, dir: 67.5, precipTotal: 2.7, precipPeak: 1.2,
+               prob: 100, cloud: 100, dark: 51 / 91, wetHours: 2, hoursCount: 2, rh: 95, dew: 2.5};
+    const opts = {dist: 38, hours, speed: 38 / hours, pace: "steady", terrain: "flat", rider: "hot", type: "road"};
+    const f = rideFeel(w, opts);
+    return {f, out: pickOutfit(f, w, opts, GEAR_SEED.map(normaliseItem))};
+  };
+
+  test("the rider's rainy 3°C ride: winter jacket over the merino, the Shakedry over that", () => {
+    const {f, out} = lvs();
+    assert.equal(f.feel, -6, "the ride-feel the rider's screen showed");
+    const top = out.wear.filter(i => TORSO.includes(i.slot)).map(i => i.name).sort();
+    assert.deepEqual(top, ["Assos Mille GT Winter Jacket EVO", "Futurum Merino 150gsm long sleeve", "Gore Shakedry rain jacket"]);
+  });
+
+  test("in cold rain there is always something warm under the rain jacket", () => {
+    const bare = [];
+    for (const air of [-2, 0, 2, 4, 6, 8, 10])
+      for (const pace of ["easy", "steady", "hard"])
+        for (const dark of [0, 0.6]){
+          const w = {tStart: air, tEnd: air, tMin: air, tMax: air, wind: 18, gust: 30, dir: 67, precipTotal: 3, precipPeak: 1.2,
+                     prob: 100, cloud: 100, dark, wetHours: 2, hoursCount: 2, rh: 95, dew: air - 1};
+          const opts = {dist: 45, hours: 1.8, speed: 25, pace, terrain: "flat", rider: "hot", type: "road"};
+          const f = rideFeel(w, opts), out = pickOutfit(f, w, opts, GEAR_SEED.map(normaliseItem));
+          const warm = out.wear.filter(i => ["mid", "shell"].includes(i.slot) && !i.rainOnly);
+          if (f.feel < 10 && !warm.length) bare.push(`${air}° ${pace} dark ${dark} (feel ${f.feel}): ${out.wear.filter(i => TORSO.includes(i.slot)).map(i => i.name).join(" + ")}`);
+        }
+    assert.deepEqual(bare, []);
+  });
+});
+
+describe("drizzle still gets a jacket", () => {
+  /* In light rain the packable rain jacket goes in the pocket, and that rule
+     used to end the choice of jacket: at 0°C or -10°C in drizzle the advice was
+     the Espresso Thermal over a merino, no winter jacket; on windy or exposed
+     drizzly rides nothing windproof at all (2,848 of 21,384 rides). */
+  const drizzle = (air, o) => ride(air, Object.assign({precip: 0.5, prob: 60}, o || {}));
+
+  test("cold drizzle: the winter jacket, with the rain jacket carried", () => {
+    for (const air of [-2, 0, 2]){
+      const {f, out} = drizzle(air);
+      assert.ok(f.light, "light rain");
+      assert.ok(out.wear.some(i => i.name === "Assos Mille GT Winter Jacket EVO"),
+        `${air}°: ${out.wear.filter(i => TORSO.includes(i.slot)).map(i => i.name).join(" + ")}`);
+    }
+  });
+
+  test("windy drizzle: something windproof over the base", () => {
+    for (const air of [0, 4, 8, 12]){
+      const {f, out} = drizzle(air, {wind: 28, gust: 50});
+      if (f.feel >= 16) continue;
+      assert.ok(out.wear.some(i => ["mid", "shell", "vest"].includes(i.slot) && i.wind >= 0.6),
+        `${air}° (feel ${f.feel}): ${out.wear.filter(i => TORSO.includes(i.slot)).map(i => i.name).join(" + ")}`);
+    }
+  });
+});
+
 describe("the base layer judged with what goes over it", () => {
   test("no 'past its limit' for the base while the jacket covers the ride-feel", () => {
     for (const air of [0, -2]){

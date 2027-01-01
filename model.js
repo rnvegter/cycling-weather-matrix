@@ -428,10 +428,15 @@ function pickOutfit(f, w, opts, gear){
       shell = best(shells.filter(s => s.water >= 0.5), rf) || best(shells, rf);
       notes.push("Nothing fully waterproof in range — this is water-resistant only, so expect to be wet through in sustained rain.");
     }
-  } else if (f.light){
-    const carry = shells.filter(s => s.water >= 0.8 && s.pack);
-    if (carry.length) pocket.push([best(carry, rf), "Drizzle: carry it rather than ride in it. A shell over a hot rider is a sauna."]);
-  } else if (windy && rf < 16){
+  } else {
+    /* Drizzle: the packable rain jacket goes in the pocket — and the jacket is
+       still chosen as on a dry day. This used to be a branch of its own that
+       ended the choice, so cold or windy drizzle got a jersey and no jacket. */
+    if (f.light){
+      const carry = shells.filter(s => s.water >= 0.8 && s.pack);
+      if (carry.length) pocket.push([best(carry, rf), "Drizzle: carry it rather than ride in it. A shell over a hot rider is a sauna."]);
+    }
+    if (windy && rf < 16){
     // Not a rain-only shell: the Shakedry blocks wind too, but it is
     // uninsulated and marked for rain, and in a dry wind at 4°C it was being
     // worn instead of the winter jacket.
@@ -441,9 +446,24 @@ function pickOutfit(f, w, opts, gear){
     // as on a still day. Without this the wind branch found nothing and the
     // warmest JERSEY was worn at -7°C with no jacket over it.
     else if (!mid) shell = bestOrEdge("shell", rf);
-  } else if (!mid){
-    shell = bestOrEdge("shell", rf);
+    } else if (!mid){
+      shell = bestOrEdge("shell", rf);
+    }
   }
+  /* A rain-only jacket (the Shakedry) goes OVER the kit, never instead of
+     it: its own note says it is uninsulated and only works over adequate
+     layers. In sustained cold rain the rule above found it as the only
+     waterproof jacket in range and wore it as the outer layer, so at -6°C
+     felt the rider got a merino and the Shakedry with no jacket. The kit
+     under it is chosen as on a dry day, and the rain jacket is the third
+     layer the two-layer rule allows. */
+  let rainOver = null;
+  if (shell && shell.rainOnly){
+    rainOver = shell;
+    shell = null;
+    if (!mid) shell = bestOrEdge("shell", rf);
+  }
+
   // Colder than every jersey AND every shell: take the warmest jersey anyway.
   if (!shell && !mid) mid = bestOrEdge("mid", rf);
 
@@ -472,6 +492,7 @@ function pickOutfit(f, w, opts, gear){
     if (k >= 0) edges.splice(k, 1);
   }
 
+  if (rainOver) push(rainOver, "Over everything for the rain — the one third layer there is room for.");
   if (shell) push(shell);
   if (mid) push(mid);
   if (base) push(base);
