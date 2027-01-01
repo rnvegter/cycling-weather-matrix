@@ -135,8 +135,9 @@ every jacket you own, the warmest one is worn and the app says it is past its li
 wind.
 
 **Shoes.** Cycling shoes are a slot of their own, picked on the feet's number like socks and
-overshoes, and judged by the feet's verdict. The seed has a vented summer pair (8°C up) and
-closed winter boots (−5 to 8°C); rename them to your own models, the advice follows the range.
+overshoes, and judged by the feet's verdict. The seed has the rider's Lake MX146-X Wide winter
+boots (−4 to 8°C; −4°C is Lake's rating) and a vented summer pair from 8°C up, still under a
+generic name; the advice follows the range, not the name.
 Boots alone in the dry cold; overshoes go over them in the rain, and below the boots' own range,
 where the overshoes are what covers it and the boots are not called past their limit. On summer
 shoes toe covers and overshoes work as before. A pair counts as boots when it is windproof

@@ -4,7 +4,9 @@
    Cycling shoes. The rider owns a vented summer pair and closed winter
    boots (asked 1 January 2027), and chose: boots alone in the dry cold,
    overshoes over them only in the rain or below the boots' own range.
-   On summer shoes the overshoes and toe covers work as before.
+   On summer shoes the overshoes and toe covers work as before. The boots
+   are a Lake MX146-X Wide, rated to −4°C by Lake's distributor and a
+   retailer (checked 1 January 2027); the summer pair is not named yet.
 ----------------------------------------------------------------*/
 
 const {test, describe, before} = require("node:test");
@@ -28,7 +30,7 @@ const ride = (air, o) => {
   return {f, out: pickOutfit(f, w, opts, x.gear || GEAR_SEED.map(normaliseItem))};
 };
 const inSlot = (out, slot) => out.wear.filter(i => i.slot === slot).map(i => i.name);
-const SUMMER = "Summer road shoes", BOOTS = "Winter boots";
+const SUMMER = "Summer road shoes", BOOTS = "Lake MX146-X Wide";
 
 describe("shoes in the gear list", () => {
   test("Shoes is a slot, between socks and overshoes", () => {
@@ -47,7 +49,7 @@ describe("shoes in the gear list", () => {
   test("an existing install gets both pairs through a seed change, once", () => {
     const stored = GEAR_SEED.map(normaliseItem).filter(i => i.slot !== "shoes");
     const {list, done} = upgradeGear(stored, 1);
-    assert.deepEqual(list.filter(i => i.slot === "shoes").map(i => i.name).sort(), [SUMMER, BOOTS]);
+    assert.deepEqual(list.filter(i => i.slot === "shoes").map(i => i.name).sort(), [SUMMER, BOOTS].sort());
     assert.equal(done.length, 1);
     const again = upgradeGear(list, 1);
     assert.equal(again.list.filter(i => i.slot === "shoes").length, 2, "no duplicates");
@@ -79,7 +81,7 @@ describe("which pair, and what goes over it", () => {
     for (const air of [0, 3, 5]){
       const {f, out} = ride(air);
       assert.ok(out.wear.some(i => i.name === BOOTS), `${air}°: boots`);
-      assert.ok(f.feetFeel >= -5, `${air}°: feet ${f.feetFeel} inside the boots' range`);
+      assert.ok(f.feetFeel >= -4, `${air}°: feet ${f.feetFeel} inside the boots' range`);
       assert.deepEqual(inSlot(out, "feet"), [], `${air}° (feet ${f.feetFeel}): nothing over the boots`);
     }
   });
@@ -103,7 +105,7 @@ describe("which pair, and what goes over it", () => {
 
   test("below the boots' range: overshoes over them, and no 'past its limit' for the shoes", () => {
     const {f, out} = ride(-8);
-    assert.ok(f.feetFeel < -5, `feet ${f.feetFeel}`);
+    assert.ok(f.feetFeel < -4, `feet ${f.feetFeel}`);
     assert.ok(out.wear.some(i => i.name === BOOTS));
     assert.deepEqual(inSlot(out, "feet"), ["Overshoes"]);
     assert.ok(!out.notes.some(n => /for shoes/i.test(n)), out.notes.join(" | "));
