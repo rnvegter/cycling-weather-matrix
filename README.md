@@ -124,6 +124,13 @@ Espresso Thermal and a gilet. A base layer is judged with the layer over it: a 1
 under the Winter Jacket is inside the jacket's range at 0°C, and only when the outer layer is
 past its own limit too does the app say you are at the limit of what you own.
 
+**Wind keeps a jacket on.** On a windy or exposed ride the layer kept over the base must block
+the wind, so every windproof jacket in range is considered, not only the one first picked — at
+13°C on a dike that is the Gabba RoS with arm warmers, not a jersey. A rain-only jacket such as
+the Shakedry is never worn in the dry, however windproof: it is uninsulated. And colder than
+every jacket you own, the warmest one is worn and the app says it is past its limit, wind or no
+wind.
+
 **Ranges select the garment; clo sizes the stack.** The ranges are the rider's own
 calibration rather than any maker's air-temperature claim, so they stay in charge — the
 heat balance is a check on top, allowed to add a gilet only when it is genuinely cold.

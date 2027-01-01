@@ -432,8 +432,15 @@ function pickOutfit(f, w, opts, gear){
     const carry = shells.filter(s => s.water >= 0.8 && s.pack);
     if (carry.length) pocket.push([best(carry, rf), "Drizzle: carry it rather than ride in it. A shell over a hot rider is a sauna."]);
   } else if (windy && rf < 16){
-    const wind = shells.filter(s => s.wind >= 0.6);
+    // Not a rain-only shell: the Shakedry blocks wind too, but it is
+    // uninsulated and marked for rain, and in a dry wind at 4°C it was being
+    // worn instead of the winter jacket.
+    const wind = shells.filter(s => s.wind >= 0.6 && !s.rainOnly);
     if (wind.length) shell = best(wind, rf);
+    // Colder than every jacket: the warmest one, past its limit and said so,
+    // as on a still day. Without this the wind branch found nothing and the
+    // warmest JERSEY was worn at -7°C with no jacket over it.
+    else if (!mid) shell = bestOrEdge("shell", rf);
   } else if (!mid){
     shell = bestOrEdge("shell", rf);
   }
@@ -540,9 +547,29 @@ function pickOutfit(f, w, opts, gear){
   function keepTwo(){
     const over = upper().filter(i => i.slot !== "base");
     if (upper().length <= 2 || !over.length) return;
-    const pick = over.map(o => ({o, r: heatBalance(f, w, opts, withOnly(o)).ratio}))
+    /* On a windy or exposed ride the wind is why a shell was chosen, so the
+       layer kept over the base must block it. Choosing only among the layers
+       already picked let the heat balance keep the jersey and drop the
+       windshell: at 13-15°C ride-feel on a dike the rider got no jacket at
+       all. So when it blows, every windproof shell in range is a candidate,
+       not just the one picked, and only windproof ones are. Arm warmers are
+       not counted by the heat balance, which reads the torso. */
+    const windproof = it => it.slot === "shell" && it.wind >= 0.6;
+    let cands = over.slice();
+    if (windy){
+      inSlot("shell").filter(s => fits(s, rf) && !isRainJacket(s) && windproof(s) && !cands.includes(s))
+        .forEach(s => cands.push(s));
+      if (cands.some(windproof)) cands = cands.filter(windproof);
+    }
+    const pick = cands.map(o => ({o, r: heatBalance(f, w, opts, withOnly(o).concat(wear.includes(o) ? [] : [o])).ratio}))
       .sort((a, b) => closeness(a.r) - closeness(b.r))[0].o;
     for (const o of over) if (o !== pick) wear.splice(wear.indexOf(o), 1);
+    if (!wear.includes(pick)) push(pick, "Windproof over the base: the wind is why it's needed, and it keeps to two layers.");
+    // A short-sleeved jacket wants its arm warmers, as the arms step gives any short top.
+    if (pick.short && !wear.some(i => i.slot === "arms")){
+      const arms = best(inSlot("arms").filter(a => fits(a, rf) && !a.rainOnly), rf);
+      if (arms) push(arms, "Under the short sleeves.");
+    }
   }
   keepTwo();
 

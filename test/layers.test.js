@@ -79,6 +79,79 @@ describe("at most two layers on the upper body", () => {
   });
 });
 
+describe("wind keeps a jacket on", () => {
+  /* The first version of the two-layer rule trimmed to the layers already
+     chosen and let the heat balance drop the windproof one: on a windy or
+     exposed ride at 13-15°C ride-feel the rider got the Spring Fall over a
+     merino and no jacket at all (226 of 21,384 rides in a wider sweep). */
+  test("on a windy or exposed ride the layer over the base is windproof", () => {
+    const bare = [];
+    for (const air of [10, 12, 14, 16])
+      for (const [wind, gust, terrain] of [[28, 50, "flat"], [8, 14, "exposed"]])
+        for (const pace of ["easy", "steady", "hard"])
+          for (const speed of [18, 25, 31]){
+            const w = {tStart: air, tEnd: air, tMin: air, tMax: air, wind, gust, dir: 240, precipTotal: 0, precipPeak: 0,
+                       prob: 5, cloud: 80, dark: 0, wetHours: 0, hoursCount: 2, rh: 80, dew: air - 3};
+            const opts = {dist: 50, hours: 2, speed, pace, terrain, rider: "hot", type: "road"};
+            const f = rideFeel(w, opts);
+            if (f.feel >= 16) continue;                       // the windy branch only asks for a shell below 16°C
+            const out = pickOutfit(f, w, opts, GEAR_SEED.map(normaliseItem));
+            // Every layer over the base counts here, a waterproof one too: the
+            // question is whether something blocks the wind, not how many layers.
+            const outer = out.wear.filter(i => ["mid", "shell", "vest"].includes(i.slot));
+            if (!outer.some(i => i.wind >= 0.6))
+              bare.push(`${air}° ${terrain === "exposed" ? "exposed" : "windy"} ${pace} ${speed}: ${outer.map(i => i.name).join(", ") || "nothing"}`);
+          }
+    assert.deepEqual(bare, []);
+  });
+
+  test("a short-sleeved windproof jacket brings its arm warmers", () => {
+    const {out} = ride(12, {wind: 28, gust: 50, pace: "hard"});
+    const outer = out.wear.find(i => ["mid", "shell"].includes(i.slot));
+    assert.ok(outer && outer.wind >= 0.6, `outer: ${outer && outer.name}`);
+    if (outer.short) assert.ok(out.wear.some(i => i.slot === "arms"), `${outer.name} with bare arms`);
+  });
+});
+
+describe("a rain-only jacket is for rain", () => {
+  /* The wind rule took any windproof shell in range, and the Shakedry is
+     windproof and rated -10 to 20°C — but it is marked rain-only, and its
+     own note says it is uninsulated and only works over adequate layers. At
+     4°C in a strong wind, dry, the advice was a merino and the Shakedry, no
+     jacket; 123 of 594 dry rides in a sweep wore it. */
+  test("no dry ride wears a rain-only jacket", () => {
+    const worn = [];
+    for (const air of [-4, -2, 0, 2, 4, 6, 8, 10, 12, 14, 16])
+      for (const [wind, gust] of [[8, 14], [18, 30], [28, 50]])
+        for (const terrain of ["flat", "exposed"])
+          for (const pace of ["easy", "steady", "hard"])
+            for (const speed of [18, 25, 31]){
+              const w = {tStart: air, tEnd: air, tMin: air, tMax: air, wind, gust, dir: 240, precipTotal: 0, precipPeak: 0,
+                         prob: 5, cloud: 80, dark: 0, wetHours: 0, hoursCount: 2, rh: 80, dew: air - 3};
+              const opts = {dist: 50, hours: 2, speed, pace, terrain, rider: "hot", type: "road"};
+              const out = pickOutfit(rideFeel(w, opts), w, opts, GEAR_SEED.map(normaliseItem));
+              const r = out.wear.find(i => i.rainOnly && i.slot === "shell");
+              if (r) worn.push(`${air}° wind ${wind} ${terrain} ${pace} ${speed}: ${r.name}`);
+            }
+    assert.deepEqual(worn, []);
+  });
+
+  test("colder than every jacket, in the wind: the warmest jacket, not a jersey", () => {
+    for (const [air, o] of [[-4, {wind: 8, gust: 14}], [-6, {wind: 28, gust: 50}]]){
+      const {f, out} = ride(air, Object.assign({pace: "easy"}, o));
+      assert.ok(f.feel < -2, `ride-feel ${f.feel} should be below the winter jacket's -2`);
+      assert.ok(out.wear.some(i => i.name === "Assos Mille GT Winter Jacket EVO"),
+        `${air}°: ${out.wear.filter(i => ["mid", "shell"].includes(i.slot)).map(i => i.name).join(", ")}`);
+    }
+  });
+
+  test("4°C in a strong wind, dry: the winter jacket", () => {
+    const {out} = ride(4, {wind: 28, gust: 50, pace: "hard"});
+    assert.ok(out.wear.some(i => i.name === "Assos Mille GT Winter Jacket EVO"),
+      out.wear.filter(i => ["mid", "shell"].includes(i.slot)).map(i => i.name).join(", "));
+  });
+});
+
 describe("the base layer judged with what goes over it", () => {
   test("no 'past its limit' for the base while the jacket covers the ride-feel", () => {
     for (const air of [0, -2]){
