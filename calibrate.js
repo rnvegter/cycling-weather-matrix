@@ -34,12 +34,12 @@ const MARGIN = 1;           // °C the new edge sits past the worst ride
 
 /* Garments picked on the extremity number rather than the core one, as in
    pickOutfit. Legs use a shaded core number; close enough to read as core. */
-const EXTREMITY_SLOTS = new Set(["hands", "socks", "feet", "neck", "head"]);
+const EXTREMITY_SLOTS = new Set(["hands", "socks", "shoes", "feet", "neck", "head"]);
 
 /* Which zone's verdict judges this garment: the hands for gloves, the feet
    for shoes and socks, the core for the rest (neck and head have no verdict
    of their own and are read with the core's). */
-const zoneOf = item => item.slot === "hands" ? "hands" : (item.slot === "feet" || item.slot === "socks") ? "feet" : null;
+const zoneOf = item => item.slot === "hands" ? "hands" : FEET_SLOTS.has(item.slot) ? "feet" : null;
 
 /* The temperature a ride was planned at, for this garment's slot: the
    zone's own corrected number where the ride recorded one. */

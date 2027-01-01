@@ -87,6 +87,12 @@ const GEAR_SEED = [
   {brand:"", model:"Merino socks, winter weight", slot:"socks", tmin:-10, tmax:12, clo:0.06, wind:0.20, water:0.10,
    notes:"The thicker pair. Worth pairing with overshoes rather than instead of them — a shoe is mostly vents, so the sock warms and the overshoe blocks."},
 
+  // --- Shoes. Picked on the feet's own number, like socks and overshoes. ---
+  {brand:"", model:"Summer road shoes", slot:"shoes", tmin:8, tmax:45, clo:0.03, wind:0.20, water:0.10,
+   notes:"The vented pair. Vents are the point in summer and the problem below about 13°C, which is what toe covers and overshoes are for. Rename it to your own model: the advice follows the range, not the name."},
+  {brand:"", model:"Winter boots", slot:"shoes", tmin:-5, tmax:8, clo:0.10, wind:0.80, water:0.50,
+   notes:"Closed and lined, so in the dry cold they do the overshoe's job on their own. Water-resistant rather than waterproof: in steady rain the overshoes still go over them, and below their range too. Rename it to your own model."},
+
   // --- Neck ---
 {brand:"", model:"Merino buff", slot:"neck", tmin:2, tmax:14, clo:0.03, wind:0.25, water:0.10,
    notes:"The thin one that packs to nothing and lives in a pocket. Takes the edge off a cool morning and comes off without stopping. Little wind resistance, so it is warmth by coverage rather than by blocking anything."},
@@ -129,17 +135,19 @@ const GEAR_GAPS = [
 const SLOTS = [
   ["base","Base layer"], ["mid","Jersey / mid"], ["shell","Shell / jacket"], ["vest","Gilet"],
   ["arms","Arm warmers"], ["legs","Legs"], ["legextra","Leg warmers / over-tight"],
-  ["hands","Hands"], ["socks","Socks"], ["feet","Feet"], ["neck","Neck"], ["head","Head"], ["eyes","Eyes"]
+  ["hands","Hands"], ["socks","Socks"], ["shoes","Shoes"], ["feet","Overshoes / toe covers"], ["neck","Neck"], ["head","Head"], ["eyes","Eyes"]
 ];
 const SLOT_LABEL = Object.fromEntries(SLOTS);
+/* The slots read on the feet's own number and judged by the feet's verdict. */
+const FEET_SLOTS = new Set(["socks", "shoes", "feet"]);
 
 /* Short zone words for the kit list, and the order you actually get dressed in:
    head down to feet, base layer before what goes over it. */
 const ZONE_LABEL = {
   head:"Head", eyes:"Eyes", neck:"Neck", base:"Base", mid:"Torso", shell:"Shell", vest:"Gilet",
-  arms:"Arms", hands:"Hands", legs:"Legs", legextra:"Legs", socks:"Socks", feet:"Feet"
+  arms:"Arms", hands:"Hands", legs:"Legs", legextra:"Legs", socks:"Socks", shoes:"Shoes", feet:"Feet"
 };
-const ZONE_ORDER = ["head","eyes","neck","base","mid","shell","vest","arms","hands","legs","legextra","socks","feet"];
+const ZONE_ORDER = ["head","eyes","neck","base","mid","shell","vest","arms","hands","legs","legextra","socks","shoes","feet"];
 
 /* --- Storage ---------------------------------------------------- */
 const GEAR_KEY = "cwem-gear-v1";
@@ -172,7 +180,9 @@ const GEAR_KEY = "cwem-gear-v1";
    on another device since stays newer and wins. Running the same change twice
    finds nothing left to do, which is what lets two devices both run it. */
 const GEAR_SEED_CHANGES = [
-  // {version: 2, note: "what changed, in a sentence the rider reads",
+  {version: 2, note: "Cycling shoes are part of the kit now: a summer pair and winter boots. Rename them to your own models here; in the dry cold the boots go on without overshoes.",
+   add: GEAR_SEED.filter(it => it.slot === "shoes")},
+  // {version: 3, note: "what changed, in a sentence the rider reads",
   //  add: [ {...a GEAR_SEED item} ],
   //  update: [ {brand: "Gore", model: "C3 ...", from: {tmin: 11}, to: {tmin: 10}} ]},
 ];
