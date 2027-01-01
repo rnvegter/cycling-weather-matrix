@@ -88,8 +88,8 @@ const GEAR_SEED = [
    notes:"The thicker pair. Worth pairing with overshoes rather than instead of them — a shoe is mostly vents, so the sock warms and the overshoe blocks."},
 
   // --- Shoes. Picked on the feet's own number, like socks and overshoes. ---
-  {brand:"", model:"Summer road shoes", slot:"shoes", tmin:8, tmax:45, clo:0.03, wind:0.20, water:0.10,
-   notes:"The vented pair. Vents are the point in summer and the problem below about 13°C, which is what toe covers and overshoes are for. Rename it to your own model: the advice follows the range, not the name."},
+  {brand:"Northwave", model:"Hammer Plus", slot:"shoes", tmin:8, tmax:45, clo:0.03, wind:0.20, water:0.10,
+   notes:"Two-bolt MTB/gravel shoe with a perforated one-piece upper. Northwave gives no temperature rating (one retailer lists it as all-season, which says nothing about warmth), so the 8°C bottom is the app's estimate for a vented shoe until your own rides move it. Vents are the point in summer and the problem below about 13°C, which is what toe covers and overshoes are for; below 8°C the Lake boots take over."},
   {brand:"Lake", model:"MX146-X Wide", slot:"shoes", tmin:-4, tmax:8, clo:0.10, wind:0.80, water:0.80,
    notes:"Lake's winter boot with the two-bolt MTB/gravel sole, wide fit. Rated comfortable to −4°C by Lake's distributor and a retailer; that is the bottom of the range here until your own rides move it. Waterproof outer, and the same upper as the CX146, which reviewers describe as Thinsulate-lined over a waterproof membrane. Closed and lined, so in the dry cold they do the overshoe's job on their own. In steady rain water still gets in at the ankle, so the overshoes go over them, and below −4°C too."},
 
@@ -180,7 +180,7 @@ const GEAR_KEY = "cwem-gear-v1";
    on another device since stays newer and wins. Running the same change twice
    finds nothing left to do, which is what lets two devices both run it. */
 const GEAR_SEED_CHANGES = [
-  {version: 2, note: "Cycling shoes are part of the kit now: your Lake MX146-X winter boots and a summer pair, to be renamed to your own model here. In the dry cold the boots go on without overshoes.",
+  {version: 2, note: "Cycling shoes are part of the kit now: your Northwave Hammer Plus for most of the year and your Lake MX146-X winter boots. In the dry cold the boots go on without overshoes.",
    add: GEAR_SEED.filter(it => it.slot === "shoes")},
   // {version: 3, note: "what changed, in a sentence the rider reads",
   //  add: [ {...a GEAR_SEED item} ],

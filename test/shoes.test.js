@@ -6,7 +6,8 @@
    overshoes over them only in the rain or below the boots' own range.
    On summer shoes the overshoes and toe covers work as before. The boots
    are a Lake MX146-X Wide, rated to −4°C by Lake's distributor and a
-   retailer (checked 1 January 2027); the summer pair is not named yet.
+   retailer (checked 1 January 2027); the summer pair a Northwave Hammer
+   Plus, which has no maker's rating.
 ----------------------------------------------------------------*/
 
 const {test, describe, before} = require("node:test");
@@ -30,7 +31,7 @@ const ride = (air, o) => {
   return {f, out: pickOutfit(f, w, opts, x.gear || GEAR_SEED.map(normaliseItem))};
 };
 const inSlot = (out, slot) => out.wear.filter(i => i.slot === slot).map(i => i.name);
-const SUMMER = "Summer road shoes", BOOTS = "Lake MX146-X Wide";
+const SUMMER = "Northwave Hammer Plus", BOOTS = "Lake MX146-X Wide";
 
 describe("shoes in the gear list", () => {
   test("Shoes is a slot, between socks and overshoes", () => {
