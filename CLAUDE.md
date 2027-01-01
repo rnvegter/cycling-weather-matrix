@@ -52,7 +52,7 @@ Instructions for working on the Cycling Weather Effect Matrix. They come from ho
 - **Extremities use the air-based number,** not the run-hot calibration — plus their own learned correction per zone (`learnedExtremities`), never the core's.
 - **Treat the gear lookup service as a starting point.** Confirm a surprising scraped value before applying it.
 - **Changing the seed in `gear.js` reaches an existing install only through `GEAR_SEED_CHANGES`.** Add an entry with the new version for every seed edit (`add`, or `update` with the old value in `from`), or say plainly that it reaches only new installs and Reset.
-- **At most two upper-body layers, the base counting as one; a third only when it is a rain jacket** (`water` ≥ 0.8). The rider's own rule. Where the ranges pick more, the heat balance chooses the one layer over the base. A test sweeps 168 rides for it.
+- **At most two upper-body layers, the base counting as one; a third only when it is a rain jacket** (`water` ≥ 0.8). The rider's own rule. Where the ranges pick more, the heat balance chooses the one layer over the base. A test sweeps 168 rides for it. On a windy or exposed ride the layer kept over the base must be windproof (`wind` ≥ 0.6), and a `rainOnly` shell is never worn in the dry. In the rain a `rainOnly` shell goes over the kit chosen as on a dry day, never in place of it; drizzle carries it and still chooses the jacket.
 - **Mind the sign convention:** a verdict of "too warm" is +2 and means the model read *cold*.
 
 ## Security constraints
