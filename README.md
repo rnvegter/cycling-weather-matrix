@@ -134,6 +134,16 @@ still chosen with the Shakedry in the pocket. And colder than
 every jacket you own, the warmest one is worn and the app says it is past its limit, wind or no
 wind.
 
+**Shoes.** Cycling shoes are a slot of their own, picked on the feet's number like socks and
+overshoes, and judged by the feet's verdict. The seed has the rider's Lake MX146-X Wide winter
+boots (−4 to 8°C; −4°C is Lake's rating) and the Northwave Hammer Plus from 8°C up, an
+estimate for a vented shoe since Northwave gives no rating.
+Boots alone in the dry cold; overshoes go over them in the rain, and below the boots' own range,
+where the overshoes are what covers it and the boots are not called past their limit. On summer
+shoes toe covers and overshoes work as before. A pair counts as boots when it is windproof
+(`wind` ≥ 0.6); the gear lookup gives a name with "winter boot" or "boots" that rating. An
+install from before shoes gets both pairs once, through seed version 2.
+
 **Ranges select the garment; clo sizes the stack.** The ranges are the rider's own
 calibration rather than any maker's air-temperature claim, so they stay in charge — the
 heat balance is a check on top, allowed to add a gilet only when it is genuinely cold.

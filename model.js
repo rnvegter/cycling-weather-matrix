@@ -533,11 +533,30 @@ function pickOutfit(f, w, opts, gear){
 
   /* --- Extremities run on the air-based number ------------------- */
   const hx = f.handsFeel != null ? f.handsFeel : ex, fx = f.feetFeel != null ? f.feetFeel : ex;
-  const zoneTemp = slot => slot === "hands" ? hx : (slot === "feet" || slot === "socks") ? fx : ex;
-  ["hands","socks","feet","neck","head"].forEach(slot => push(bestOrEdge(slot, zoneTemp(slot))));
-  // Feet get covered in the wet whatever the temperature.
+  const zoneTemp = slot => slot === "hands" ? hx : FEET_SLOTS.has(slot) ? fx : ex;
+  /* Shoes first, because they decide what goes over them. Closed winter boots
+     (windproof, as overshoes are) do the overshoe's job in the dry cold, so
+     the rider's rule is: boots alone, overshoes over them only in the rain
+     (below) or below the boots' own range — and then the overshoes are what
+     covers it, so the boots are not "past their limit". */
+  const shoes = bestOrEdge("shoes", fx);
+  if (shoes) push(shoes);
+  const boots = shoes && shoes.wind >= 0.6;
+  if (boots && fx < shoes.tmin){
+    const over = inSlot("feet").filter(i => !i.rainOnly).sort((a, b) => b.clo - a.clo)[0];
+    if (over){
+      push(over, f.wet ? "Over the boots — for the rain, and below their range on their own."
+                       : "Over the boots — below their range on their own.");
+      const k = edges.indexOf(SLOT_LABEL.shoes.toLowerCase());
+      if (k >= 0) edges.splice(k, 1);
+    }
+  }
+  ["hands","socks"].concat(boots ? [] : ["feet"], ["neck","head"]).forEach(slot => push(bestOrEdge(slot, zoneTemp(slot))));
+  // Feet get covered in the wet whatever the temperature, boots or not. Over
+  // boots that is the most waterproof cover: the boot already does the warmth,
+  // and a toe cover leaves the rest of it to soak.
   if (f.wet && !wear.some(i => i.slot === "feet")){
-    const feet = best(inSlot("feet"), fx);
+    const feet = boots ? inSlot("feet").slice().sort((a, b) => b.water - a.water)[0] : best(inSlot("feet"), fx);
     if (feet) push(feet, "Wet feet are the complaint that outlasts the ride.");
   }
   /* Rain-only items, wherever they live. A brimmed cap and waterproof
@@ -794,7 +813,7 @@ const fmtTime = s => s ? s.slice(11,16) : "—";
 ----------------------------------------------------------------*/
 function returnPlan(outThere, outBack, fBack){
   const temp = it => it.slot === "hands" ? fBack.handsFeel
-    : (it.slot === "feet" || it.slot === "socks") ? fBack.feetFeel
+    : FEET_SLOTS.has(it.slot) ? fBack.feetFeel
     : ["neck", "head"].includes(it.slot) ? fBack.extFeel : fBack.feel;
   const covers = it => it.tmin != null && it.tmax != null && !it.rainOnly && it.slot !== "eyes"
     && temp(it) >= it.tmin && temp(it) <= it.tmax;
