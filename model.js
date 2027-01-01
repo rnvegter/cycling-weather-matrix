@@ -454,6 +454,17 @@ function pickOutfit(f, w, opts, gear){
     if (wetBase.length) base = best(wetBase, rf);
   }
 
+  /* A base layer is judged with what goes over it. A 150gsm merino alone is
+     past its limit at 0°C, but it is not worn alone: under a winter jacket
+     rated to -2°C the pair is inside its range, and saying "colder than
+     anything you own" there overlooked the jacket. Only when the outer layer
+     is past its own limit as well is the base's limit worth saying. */
+  const outerCovers = [shell, mid].some(o => o && fits(o, rf));
+  if (outerCovers){
+    const k = edges.indexOf(SLOT_LABEL.base.toLowerCase());
+    if (k >= 0) edges.splice(k, 1);
+  }
+
   if (shell) push(shell);
   if (mid) push(mid);
   if (base) push(base);
@@ -515,11 +526,50 @@ function pickOutfit(f, w, opts, gear){
   const eyes = inSlot("eyes").filter(i => !!i.rainOnly === (f.raining || w.dark >= 0.4));
   if (eyes.length) push(eyes[0]);
 
+  /* --- Two layers on the upper body ----------------------------------
+     The rider's rule: at most two, the base layer counting as one, and a third
+     only when it is a rain jacket, because that one goes over whatever is on.
+     The rules above can choose a shell and a jersey together (a packable
+     windshell over a long-sleeve jersey on a windy day), and the gilet step
+     below could add a third. Where there are more, one layer stays over the
+     base: the one whose heat balance comes closest to what is needed. */
+  const isRainJacket = it => it.slot === "shell" && it.water >= 0.8;
+  const upper = () => wear.filter(i => ["base","mid","shell","vest"].includes(i.slot) && !isRainJacket(i));
+  const withOnly = keep => wear.filter(i => !["mid","shell","vest"].includes(i.slot) || isRainJacket(i) || i === keep);
+  const closeness = ratio => Math.abs(Math.log(Math.max(ratio, 0.01)));
+  function keepTwo(){
+    const over = upper().filter(i => i.slot !== "base");
+    if (upper().length <= 2 || !over.length) return;
+    const pick = over.map(o => ({o, r: heatBalance(f, w, opts, withOnly(o)).ratio}))
+      .sort((a, b) => closeness(a.r) - closeness(b.r))[0].o;
+    for (const o of over) if (o !== pick) wear.splice(wear.indexOf(o), 1);
+  }
+  keepTwo();
+
   /* --- Gilet, and the clo check ---------------------------------- */
   let hb = heatBalance(f, w, opts, wear);
   // The clo check is allowed to add a gilet only when it's genuinely cold. The
   // garment ranges are the selector; the heat balance is a check on top of them.
-  if (hb.ratio < 0.85 && rf < 12 && !wear.some(i => i.slot === "vest")){
+  // A gilet over a jersey over a base is three layers, so where two are already
+  // on it goes on only if that leaves two — otherwise a windproof shell in range
+  // can take the jersey's place over the base, if that is warmer.
+  if (hb.ratio < 0.85 && rf < 12 && !wear.some(i => i.slot === "vest") && upper().length >= 2){
+    const jersey = wear.find(i => i.slot === "mid");
+    // Long-sleeved only: it takes a long-sleeved jersey's place, and a short
+    // one there meant bare arms at 10°C (a Gabba RoS over a short merino).
+    const swap = jersey && best(inSlot("shell").filter(s => fits(s, rf) && !isRainJacket(s) && s.wind >= 0.6
+                                                        && !s.short && !jersey.short), rf);
+    if (swap){
+      const trial = withOnly(swap).concat(swap);
+      const r = heatBalance(f, w, opts, trial);
+      if (r.ratio > hb.ratio){
+        wear.splice(wear.indexOf(jersey), 1);
+        push(swap, "Windproof over the base: warmer than the jersey, and still two layers.");
+        hb = r;
+      }
+    }
+  }
+  if (hb.ratio < 0.85 && rf < 12 && !wear.some(i => i.slot === "vest") && upper().length < 2){
     const vest = best(inSlot("vest").filter(v => fits(v, rf)), rf);
     if (vest){
       // Windy days want the windproof one; still days the breathable one.

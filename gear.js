@@ -123,7 +123,7 @@ const GEAR_GAPS = [
   {when: (f) => f.wet && f.extFeel < 6,
    text: "No waterproof socks. Overshoes keep the worst of it out, but on a long wet ride water runs down your legs and into the shoe anyway — wet feet are the complaint that outlasts the ride, and nothing you own actually prevents it."},
   {when: (f) => f.feel < -1,
-   text: "No heavyweight base layer — both merinos are 150gsm, so the bottom of the Winter Jacket's range isn't properly supported. Stack the two merinos and accept the layering is at its limit."}
+   text: "No heavyweight base layer — both merinos are 150gsm, so the bottom of the Winter Jacket's range isn't properly supported, and stacking them would be a third layer. Below about −2°C the jacket over a merino is at its limit: shorten the ride or wait for a warmer hour."}
 ];
 
 const SLOTS = [
