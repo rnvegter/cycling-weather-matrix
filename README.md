@@ -115,6 +115,15 @@ number moves only while it still holds the old seed value, so nothing you edited
 The Gear tab says what an upgrade changed. It does not count as an edit for sync, so an edit on
 another device stays newer.
 
+**Two layers on the upper body, at most.** The base layer counts as one, and a third only goes
+on when it is a rain jacket, because that one goes over whatever is worn. Where the garment
+ranges would pick a jersey and a shell together, or the heat balance would add a gilet over a
+jersey, one layer stays over the base: the one whose heat balance comes closest to what the
+ride needs — so at 8°C it is the long-sleeve merino under the Perfetto, not the merino, the
+Espresso Thermal and a gilet. A base layer is judged with the layer over it: a 150gsm merino
+under the Winter Jacket is inside the jacket's range at 0°C, and only when the outer layer is
+past its own limit too does the app say you are at the limit of what you own.
+
 **Ranges select the garment; clo sizes the stack.** The ranges are the rider's own
 calibration rather than any maker's air-temperature claim, so they stay in charge — the
 heat balance is a check on top, allowed to add a gilet only when it is genuinely cold.

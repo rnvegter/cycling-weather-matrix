@@ -1,0 +1,101 @@
+"use strict";
+
+/* ---------------------------------------------------------------
+   Upper-body layers, by the rider's own rule: at most two, the base layer
+   counting as one, and a third only when it is a rain jacket. And a base
+   layer is judged with what goes over it: a thin merino under a winter
+   jacket rated to -2°C is not "past its limit" at 0°C.
+
+   Run against the shipped gear, which is the rider's own list (checked
+   item for item against their export, 1 January 2027).
+----------------------------------------------------------------*/
+
+const {test, describe, before} = require("node:test");
+const assert = require("node:assert");
+const fs = require("fs");
+const path = require("path");
+const vm = require("vm");
+
+globalThis.localStorage = {getItem: () => null, setItem(){}, removeItem(){}};
+before(() => {
+  ["weather.js", "gpx.js", "gear.js", "model.js"].forEach(f =>
+    vm.runInThisContext(fs.readFileSync(path.join(__dirname, "..", f), "utf8"), {filename: f}));
+});
+
+const TORSO = ["base", "mid", "shell", "vest"];
+const isRainJacket = i => i.slot === "shell" && i.water >= 0.8;
+const ride = (air, o) => {
+  const x = Object.assign({wind: 10, gust: 18, precip: 0, prob: 5, pace: "steady", rider: "hot"}, o || {});
+  const w = {tStart: air, tEnd: air, tMin: air, tMax: air, wind: x.wind, gust: x.gust, dir: 240, precipTotal: x.precip,
+             precipPeak: x.precip / 2, prob: x.prob, cloud: 80, dark: 0, wetHours: x.precip ? 2 : 0, hoursCount: 2, rh: 80, dew: air - 3};
+  const opts = {dist: 50, hours: 2, speed: 25, pace: x.pace, terrain: "flat", rider: x.rider, type: "road"};
+  const f = rideFeel(w, opts);
+  return {f, out: pickOutfit(f, w, opts, GEAR_SEED.map(normaliseItem))};
+};
+const layers = out => out.wear.filter(i => TORSO.includes(i.slot) && !isRainJacket(i));
+
+describe("at most two layers on the upper body", () => {
+  test("never more than two, a rain jacket not counted, across 168 rides", () => {
+    const over = [];
+    for (const air of [-6, -4, -2, 0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20])
+      for (const [wind, gust] of [[10, 18], [28, 50]])
+        for (const [precip, prob] of [[0, 5], [3, 90]])
+          for (const pace of ["easy", "steady", "hard"]){
+            const {out} = ride(air, {wind, gust, precip, prob, pace});
+            const l = layers(out);
+            if (l.length > 2) over.push(`${air}°${wind > 20 ? " windy" : ""}${precip ? " wet" : ""} ${pace}: ${l.map(i => i.name).join(" + ")}`);
+          }
+    assert.deepEqual(over, []);
+  });
+
+  test("a base layer is always one of them", () => {
+    for (const air of [-4, 0, 4, 8, 12, 16]){
+      const {out} = ride(air);
+      assert.ok(out.wear.some(i => i.slot === "base"), `${air}°: no base layer`);
+    }
+  });
+
+  test("taking a jersey's place never leaves the arms bare", () => {
+    for (const air of [4, 6, 8, 10, 12, 14])
+      for (const pace of ["easy", "steady", "hard"]){
+        const {out} = ride(air, {pace});
+        const outer = out.wear.filter(i => ["mid", "shell"].includes(i.slot) && !isRainJacket(i));
+        const arms = out.wear.some(i => i.slot === "arms");
+        if (air <= 10 && outer.length && outer.every(i => i.short))
+          assert.ok(arms, `${air}° ${pace}: short sleeves on top and no arm warmers: ${outer.map(i => i.name).join(", ")}`);
+      }
+  });
+
+  test("a rain jacket may still go on as the third", () => {
+    const {out} = ride(4, {precip: 3, prob: 90});
+    const torso = out.wear.filter(i => TORSO.includes(i.slot));
+    assert.ok(torso.some(isRainJacket) || out.pocket.some(([i]) => isRainJacket(i)), "no rain jacket worn or carried in the rain");
+    assert.ok(layers(out).length <= 2);
+  });
+
+  test("at 0°C it is the winter jacket over the long-sleeve merino, as the rider wears it", () => {
+    const names = layers(ride(0).out).map(i => i.name).sort();
+    assert.deepEqual(names, ["Assos Mille GT Winter Jacket EVO", "Futurum Merino 150gsm long sleeve"]);
+  });
+});
+
+describe("the base layer judged with what goes over it", () => {
+  test("no 'past its limit' for the base while the jacket covers the ride-feel", () => {
+    for (const air of [0, -2]){
+      const {f, out} = ride(air);
+      assert.ok(f.feel >= -2, "the jacket's range reaches this ride-feel");
+      assert.ok(!out.notes.some(n => /Colder than anything you own for[^.]*base layer/.test(n)),
+        `${air}°: ${out.notes.find(n => /Colder than anything/.test(n))}`);
+    }
+  });
+
+  test("below the jacket's range the warning still comes, honestly", () => {
+    const {out} = ride(-6);
+    assert.ok(out.notes.some(n => /Colder than anything you own/.test(n)));
+  });
+
+  test("the gap note no longer tells the rider to stack a third layer", () => {
+    const {out} = ride(-4);
+    assert.ok(!out.notes.some(n => /[Ss]tack the two merinos/.test(n)));
+  });
+});
